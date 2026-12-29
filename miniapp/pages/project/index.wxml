@@ -1,0 +1,42 @@
+<!--pages/shop/index.wxml-->
+<import src="../../wxStar/wxStar.wxml" />
+<view class='container'>
+  <view class='banner'>
+    <image src="{{category.bannerUrl}}" class="banner-image" />
+  </view>
+  <scroll-view class="scroll-view_H" scroll-x>
+    <view class='appoint-time' data-date="{{item.date}}" wx:for="{{dates}}" wx:key="*this" bindtap='appoint'>
+      <view class='info'>
+        <view class='week'>{{item.week}}</view>
+        <view class="day">{{item.day}}</view>
+        <button plain="true" type='primary' class='btn'>预定</button>
+      </view>
+    </view>
+  </scroll-view>
+
+  <view class='content'>
+    <text class='title'>场地要求</text>
+    <text class='profile'>
+      {{category.description}}
+    </text>
+  </view>
+
+  <view class='content'>
+    <text class='title'>用户评价</text>
+    <view>
+      <view class='evaluation-list' wx:for="{{evaluationList}}" wx:key="*this">
+        <view class='weui-flex'>
+          <image src='{{item.userInfo.avatarUrl}}'></image>
+          <view class='weui-flex__item'>
+            <view class="name">{{item.userInfo.nickName}}</view>
+            <view class="time">{{item.createTime}}</view>
+          </view>
+          <view class="star">
+            <template is="wxStar" data="{{...item}}" />
+          </view>
+        </view>
+        <view class='content'>{{item.content}}</view>
+      </view>
+    </view>
+  </view>
+</view>

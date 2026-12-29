@@ -1,0 +1,7 @@
+<!--pages/pay/index.wxml-->
+<view class="container">
+
+  <view>0.01</view>
+
+  <button type="warn">确认支付</button>
+</view>

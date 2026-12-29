@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>服务</title>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+<link rel="stylesheet" href="../../css/bootstrap.min.css">
+<link rel="stylesheet" href="../../css/AdminLTE.min.css">
+<link rel="stylesheet" href="../../css/font-awesome.min.css">
+<link rel="stylesheet" href="../../plugins/jqfileupload/css/jquery.fileupload.css">
+<link rel="stylesheet" href="../../css/bootstrap-table.min.css">
+<link rel="stylesheet" href="../../css/main.css">
+<link rel="stylesheet" href="../../css/all-skins.min.css">
+</head>
+<body class="hold-transition skin-blue sidebar-mini">
+<div id="rrapp" v-cloak class="wrapper">
+  <main-header></main-header>
+  <main-sidebar></main-sidebar>
+  <!-- Content Wrapper. Contains page content -->
+  <div class="content-wrapper">
+    <!-- Content Header (Page header) -->
+    <content-header title="服务管理"></content-header>
+    <!-- Main content -->
+    <section class="content">
+	<div v-show="showSection == 'list'">
+		<div class="box">
+			<div class="box-header with-border">
+              <h3 class="box-title">列表</h3>
+            </div><!-- /.box-header -->
+            <div class="box-body">
+				<div class="grid-btn">
+					<div class="form-group col-md-2">
+						<input type="text" class="form-control" v-model="q.gymName" @keyup.enter="query" placeholder="服务名称">
+					</div>
+					<a class="btn btn-default" @click="query">查询</a>
+					<a v-if="hasPermission('goods:save')" class="btn btn-primary" @click="add"><i class="fa fa-plus"></i>&nbsp;新增</a>
+					<a v-if="hasPermission('goods:update')" class="btn btn-primary" @click="update"><i class="fa fa-pencil-square-o"></i>&nbsp;修改</a>
+					<a v-if="hasPermission('goods:delete')" class="btn btn-primary" @click="del"><i class="fa fa-trash-o"></i>&nbsp;删除</a>
+				</div>
+				<table id="table"></table>
+			</div>
+		</div>
+    </div>
+
+    <div v-show="showSection == 'addGoods'">
+		<div class="box">
+			<div class="box-header with-border">
+	              <h3 class="box-title">{{title}}</h3>
+	            </div><!-- /.box-header -->
+	            <div class="box-body">
+				<form class="form-horizontal">
+					<div class="form-group">
+						<div class="col-sm-2 control-label">图片<span class="text-danger">*</span></div>
+						<div class="col-sm-7">
+							<!-- The fileinput-button span is used to style the file input field as button -->
+							<span class="btn btn-success fileinput-button">
+								<i class="glyphicon glyphicon-plus"></i>
+								<span>选择图片...</span>
+								<!-- The file input field used as target for the file upload widget -->
+								<input id="fileuploadAppoint" type="file" name="file" multiple>
+							</span>
+									  建议375*375px;150kb以内
+							<br>
+							<!-- The container for the uploaded files -->
+							<div id="files" class="row">
+								<div v-for="(pic, key, index) in goodsAppoint.goodsPicList" class="col-sm-3 img-wrap">
+									<img alt="" width="200px" :src="pic.picUrl">
+									<input name="picUrlAppoint" type="hidden" :value="pic.picUrl"/>
+									<input name="goodsIdAppoint" type="hidden" :value="pic.goodsId"/>
+									<img alt="" src="../../images/remove.png" class="img-remove" onclick="removePicAppoint(this)">
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="form-group">
+						<div class="col-sm-2 control-label">服务名称<span class="text-danger">*</span></div>
+						<div class="col-sm-7">
+						  <input type="text" class="form-control" v-model="goodsAppoint.gymName" placeholder="服务名称"/>
+						</div>
+					</div>
+
+					<div class="form-group">
+						<div class="col-sm-2 control-label">上架状态</div>
+						<div class="col-sm-7">
+							<div class="form-group">
+								<label class="radio-inline">
+									<input name="enable" type="radio" value="1" v-model="goodsAppoint.status">上架
+								</label>
+								<label class="radio-inline">
+									<input name="enable" type="radio" checked value="0" v-model="goodsAppoint.status">下架
+								</label>
+							</div>
+						</div>
+					</div>
+
+					<div class="form-group">
+						<div class="col-sm-2 control-label">分类<span class="text-danger">*</span></div>
+						<div class="col-sm-7">
+						  <div style="display:flex">
+							  <select class="form-control" v-model="goodsAppoint.categoryId">
+								<option value="">--请选择分类--</option>
+								<option v-for="category in categoryList" :value="category.categoryId">{{category.categoryName}}</option>
+							  </select>
+							  <div class="checkbox" style="width:50px;margin-left:5px">
+							  <a style='cursor:pointer' href='/modules/goods/category.html'>新增</a>
+							  </div>
+						  </div>
+						</div>
+					</div>
+					<div class="form-group">
+						<div class="col-sm-2 control-label">价格<span class="text-danger">*</span></div>
+						<div class="col-sm-7">
+						  <input type="number" class="form-control" v-model.number="goodsAppoint.price" placeholder="价格"/>
+						</div>
+					</div>
+					<div class="form-group">
+						<div class="col-sm-2 control-label">描述</div>
+						<div class="col-sm-7">
+						  <!-- 加载编辑器的容器 -->
+						  <script id="containerAppoint" name="content" type="text/plain">
+									{{goodsAppoint.describe}}
+								  </script>
+						</div>
+					</div>
+					<div class="form-group">
+						<div class="col-sm-2 control-label"></div>
+						<input type="button" class="btn btn-primary" @click="saveOrUpdateAppoint" value="确定"/>
+						&nbsp;&nbsp;<input type="button" class="btn btn-warning" @click="reload" value="返回"/>
+					</div>
+				</form>
+				</div>
+			</div>
+		</div>
+
+	<!-- 服务导入Modal -->
+	<div class="modal fade" id="importGoodsModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+		<div class="modal-dialog" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+					<h4 class="modal-title" id="myModalLabel">服务导入</h4>
+				</div>
+				<div class="modal-body">
+					<p>
+						<p>服务导入说明：</p>
+						<p>1、下载服务模板，填写服务信息，<a href="https://app.wfuhui.com/file/goods_template.xlsx" target="_blank">点击此处下载服务模板</a></p>
+						<p>2、导入服务</p>
+					</p>
+					<span class="btn btn-success fileinput-button">
+						<i class="glyphicon glyphicon-plus"></i>
+						<span>选择文件...</span>
+					<!-- The file input field used as target for the file upload widget -->
+						<input id="importGoodsFile" type="file" name="importGoodsFile"/>
+					</span>
+					<div id="importGoodsFileName"></div>
+					<!--<label>选择文件：</label><input id="importGoodsFile" type="file" name="importGoodsFile"/>-->
+				</div>
+				<div class="modal-footer">
+					<button id="importGoodsOk" type="button" class="btn btn-primary">确定</button>
+					<button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	</section>
+</div>
+</div>
+<script src="../../libs/jquery.min.js"></script>
+<script src="../../plugins/layer/layer.js"></script>
+<script src="../../libs/bootstrap.min.js"></script>
+<script src="../../libs/vue.min.js"></script>
+<script src="../../plugins/bootstrap-table/bootstrap-table.min.js"></script>
+<script src="../../plugins/bootstrap-table/locale/bootstrap-table-zh-CN.js"></script>
+<script src="../../plugins/ueditor/ueditor.config.js"></script>
+<script src="../../plugins/ueditor/ueditor.all.min.js"></script>
+<script src="../../plugins/jqfileupload/js/vendor/jquery.ui.widget.js"></script>
+<script src="../../plugins/jqfileupload/js/jquery.iframe-transport.js"></script>
+<script src="../../plugins/jqfileupload/js/jquery.fileupload.js"></script>
+<script src="../../js/common.js"></script>
+<script src="../../js/components.js"></script>
+<script src="../../libs/app.js"></script>
+<script src="../../js/modules/goods/service.js"></script>
+<script type="text/javascript">
+var ueAppoint = UE.getEditor('containerAppoint',{
+    toolbars: [
+        ['fullscreen', 'source', 'undo', 'redo', 'bold', 'italic', 'underline', 'fontborder', 'simpleupload',
+         'insertvideo', 'justifyleft', 'justifyright', 'justifycenter', 'fontfamily', 'fontsize']
+    ],
+    autoHeightEnabled: true,
+    autoFloatEnabled: true,
+    initialFrameHeight: 400
+});
+
+$(function(){
+	// Change this to the location of your server-side upload handler:
+	var url = "/api/fileupload/upload";
+	$('#fileuploadAppoint').fileupload({
+        url: url,
+        dataType: 'json',
+        acceptFileTypes:  /(\.|\/)(gif|jpe?g|png)$/i,
+        maxFileSize: 153600,
+        done: function (e, data) {
+            if(data.result.code == 0){
+                var pic = {picUrl: data.result.url};
+                vm.goodsAppoint.goodsPicList.push(pic);
+            }
+        }
+    }).prop('disabled', !$.support.fileInput)
+        .parent().addClass($.support.fileInput ? undefined : 'disabled');
+})
+</script>
+</body>
+</html>

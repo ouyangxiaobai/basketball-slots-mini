@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>场馆设置</title>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+<link rel="stylesheet" href="/css/bootstrap.min.css">
+<link rel="stylesheet" href="/css/font-awesome.min.css">
+<link rel="stylesheet" href="/css/AdminLTE.min.css">
+<link rel="stylesheet" href="/css/all-skins.min.css">
+<link rel="stylesheet" href="/plugins/bootstrap-table/bootstrap-table.min.css">
+<link rel="stylesheet" href="/plugins/jqfileupload/css/jquery.fileupload.css">
+<link rel="stylesheet" href="/css/main.css">
+
+</head>
+<body class="hold-transition skin-blue sidebar-mini">
+<div id="rrapp" v-cloak class="wrapper">
+  <main-header></main-header>
+  <main-sidebar></main-sidebar>
+  <!-- Content Wrapper. Contains page content -->
+  <div class="content-wrapper">
+    <!-- Content Header (Page header) -->
+    <content-header title="场馆设置"></content-header>
+    <!-- Main content -->
+    <section class="content">
+    
+    <div v-show="!showList">
+		<div class="box">
+			<div class="box-header with-border">
+              <h3 class="box-title">{{title}}</h3>
+            </div><!-- /.box-header -->
+            <div class="box-body">
+				<form class="form-horizontal">
+					<div class="form-group">
+					   	<div class="col-sm-2 control-label">企业名称</div>
+					   	<div class="col-sm-7">
+					      <input type="text" class="form-control" v-model="store.name" placeholder="企业名称"/>
+					    </div>
+					</div>
+					<div class="form-group">
+					   	<div class="col-sm-2 control-label">联系电话</div>
+					   	<div class="col-sm-7">
+					      <input type="text" class="form-control" v-model="store.phone" placeholder="联系电话"/>
+					    </div>
+					</div>
+					<div class="form-group">
+					   	<div class="col-sm-2 control-label">logo</div>
+					   	<div class="col-sm-7">
+					        <!-- The fileinput-button span is used to style the file input field as button -->
+						    <span class="btn btn-success fileinput-button">
+						        <i class="glyphicon glyphicon-plus"></i>
+						        <span>选择图片...</span>
+						        <!-- The file input field used as target for the file upload widget -->
+						        <input id="fileupload" type="file" name="file" multiple>
+						    </span>
+						              建议100*100px;50kb以内
+						    <br>
+						    <!-- The container for the uploaded files -->
+						    <div id="files" class="files">
+						    	<div>
+						    		<img id="picUrl" alt="" width="50px" v-bind:src="store.logo">
+						    		<input name="picUrl" type="hidden" v-model="store.logo"/>
+						    	</div>
+						    </div>
+					    </div>
+					</div>
+					<div class="form-group">
+					   	<div class="col-sm-2 control-label">营业时间</div>
+					   	<div class="col-sm-7">
+					      <input type="text" class="form-control" v-model="store.businessHours" placeholder="营业时间"/>
+					    </div>
+					</div>
+					<div class="form-group">
+					   	<div class="col-sm-2 control-label">标签</div>
+					   	<div class="col-sm-7">
+					      <input type="text" class="form-control" v-model="store.tag" placeholder="标签（用英文分号;隔开）"/>
+					    </div>
+					</div>
+					<div class="form-group">
+					   	<div class="col-sm-2 control-label">地址</div>
+					   	<div class="col-sm-7">
+					   	  <div class="col-sm-4">
+					      <input id="address" type="text" class="form-control" v-model="store.address" placeholder="地址"/>
+					      </div>
+					      <div class="col-sm-3">
+					      <input type="button" id="searchMap" class="btn btn-primary" value="检索"></input>
+					      </div>
+					    </div>
+					</div>
+					<div class="form-group">
+					   	<div class="col-sm-2 control-label">地图</div>
+					   	<div class="col-sm-7">
+					      <div id="map" style="height:400px"></div>
+					    </div>
+					</div>
+					<!-- 
+					<div class="form-group">
+					   	<div class="col-sm-2 control-label">简介</div>
+					   	<div class="col-sm-7">
+					      <script id="container" name="profile" type="text/plain" style="height: 400px">
+        					{{store.profile}}
+    			  		  </script>
+					    </div>
+					</div>
+					 -->
+					<div class="box-footer">
+						<div class="col-sm-2 control-label"></div> 
+						<input type="button" class="btn btn-primary" @click="saveOrUpdate" value="确定"/>
+						<!-- &nbsp;&nbsp;<input type="button" class="btn btn-warning" @click="reload" value="返回"/> -->
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+	</section>
+	</div>
+</div>
+
+	<script src="/js/jquery.min.js"></script>
+	<script src="/js/vue.min.js"></script>
+	<script src="/js/router.js"></script>
+	<script src="/js/bootstrap.min.js"></script>
+	<script src="/plugins/layer/layer.js"></script>
+	<script src="/plugins/bootstrap-table/bootstrap-table.min.js"></script>
+	<script src="/js/app.js"></script>
+	<script src="/js/admin/components.js"></script>
+	<script src="/js/admin/common.js"></script>
+	<script src="/plugins/jqfileupload/js/vendor/jquery.ui.widget.js"></script>
+	<script src="/plugins/jqfileupload/js/jquery.fileupload.js"></script>
+	<script src="/plugins/ueditor/ueditor.config.js"></script>
+	<script src="/plugins/moment/moment.min.js"></script>
+<script src="/plugins/moment/moment-with-locales.min.js"></script>
+<script src="/js/admin/sys/store.js"></script>
+<script src="../../js/modules/sys/store.js"></script>
+<script type="text/javascript" src="https://api.map.baidu.com/api?v=2.0&ak="></script>
+<script type="text/javascript">
+/* var ue = UE.getEditor('container',{
+    toolbars: [
+        ['fullscreen', 'source', 'undo', 'redo', 'bold', 'italic', 'underline', 'fontborder', 'simpleupload',
+         'insertvideo', 'justifyleft', 'justifyright', 'justifycenter', 'fontfamily', 'fontsize']
+    ],
+    autoHeightEnabled: true,
+    autoFloatEnabled: true
+}); */
+
+//百度地图API功能
+var map = new BMap.Map("map");    // 创建Map实例
+map.centerAndZoom(new BMap.Point(116.404, 39.915), 15);  // 初始化地图,设置中心点坐标和地图级别
+map.setCurrentCity("北京");          // 设置地图显示的城市 此项是必须设置的
+map.enableScrollWheelZoom(true);     //开启鼠标滚轮缩放
+var local = new BMap.LocalSearch(map, {
+	renderOptions:{map: map}
+});
+var geolocation = new BMap.Geolocation();
+
+function showInfo(e){
+	map.clearOverlays();
+	var marker = new BMap.Marker(new BMap.Point(e.point.lng, e.point.lat)); // 创建点
+	map.addOverlay(marker); 
+	vm.store.latitude = e.point.lat;
+	vm.store.longitude = e.point.lng;
+}
+map.addEventListener("click", showInfo);
+$(function(){
+	$.get(baseURL + "sys/store/getByStoreId", function(r){
+		if(r.store){
+			vm.store = r.store;
+			if(r.store.profile){
+				/* ue.ready(function() {
+					ue.setContent(r.store.profile);
+			    }); */
+			}
+			
+			if(!r.store.longitude){
+				geolocation.getCurrentPosition(function(r){
+					if(this.getStatus() == BMAP_STATUS_SUCCESS){
+						map.panTo(r.point);
+					}
+					else {
+						alert('failed'+this.getStatus());
+					}        
+				},{enableHighAccuracy: true})
+			}else{
+				map.panTo(BMap.Point(r.store.longitude, r.store.latitude));
+				map.centerAndZoom(new BMap.Point(r.store.longitude, r.store.latitude), 15);  // 初始化地图,设置中心点坐标和地图级别
+				var mk = new BMap.Marker({lng: r.store.longitude, lat: r.store.latitude});
+				map.addOverlay(mk);
+			}
+			
+		}
+    });
+	// Change this to the location of your server-side upload handler:
+    var url = "/api/fileupload/upload";
+    $('#fileupload').fileupload({
+        url: url,
+        dataType: 'json',
+        acceptFileTypes:  /(\.|\/)(gif|jpe?g|png)$/i,
+        maxFileSize: 51200,
+        done: function (e, data) {
+            if(data.result.code == 0){
+                $("#picUrl").attr("src", data.result.url);
+                vm.store.logo = data.result.url;
+            }
+        }
+    }).prop('disabled', !$.support.fileInput)
+        .parent().addClass($.support.fileInput ? undefined : 'disabled');
+    
+    $("#searchMap").click(function(){
+    	local.search($("#address").val());
+    })
+})
+</script>
+</body>
+</html>

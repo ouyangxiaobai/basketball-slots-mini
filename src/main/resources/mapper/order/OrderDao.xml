@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wfuhui.modules.order.dao.OrderDao">
+
+    <!-- 可根据自己的需求，是否要使用 -->
+    <resultMap type="com.wfuhui.modules.order.entity.OrderEntity" id="orderMap">
+        <result property="orderId" column="order_id"/>
+        <result property="orderNum" column="order_num"/>
+        <result property="totalAmount" column="total_amount"/>
+        <result property="orderStatus" column="order_status"/>
+        <result property="remark" column="remark"/>
+        <result property="createTime" column="create_time"/>
+        <result property="storeId" column="store_id"/>
+        <result property="memberId" column="member_id"/>
+        <result property="appointDate" column="appoint_date"/>
+        <result property="orderType" column="order_type"/>
+        <result property="payType" column="pay_type"/>
+        <result property="qrCode" column="qr_code"/>
+        <result property="formId" column="form_id"/>
+        <association property="member" javaType="com.wfuhui.modules.member.entity.MemberEntity">
+            <result property="nickname" column="nickname"/>
+            <result property="avatarUrl" column="avatar_url"/>
+            <result property="realName" column="real_name"/>
+            <result property="mobile" column="mobile"/>
+        </association>
+        <association property="orderCategory" javaType="com.wfuhui.modules.order.entity.OrderCategoryEntity">
+            <result property="categoryId" column="category_id"/>
+            <result property="categoryName" column="category_name"/>
+            <result property="picUrl" column="category_pic_url"/>
+            <result property="price" column="category_price"/>
+        </association>
+        <collection property="orderGymList" column="order_id" select="queryOrderGymList">
+            <result property="gymName" column="gym_name"/>
+            <result property="price" column="price"/>
+            <result property="picUrl" column="pic_url"/>
+            <result property="appointDate" column="appoint_date"/>
+            <result property="appointHour" column="appoint_hour"/>
+            <result property="buyNum" column="buy_num"/>
+        </collection>
+    </resultMap>
+
+    <select id="queryOrderGymList" resultType="com.wfuhui.modules.order.entity.OrderGymEntity">
+    	select gym_name,price,pic_url,buy_num,appoint_date,appoint_hour from g_order_gym where order_id = #{value}
+    </select>
+
+    <select id="queryByOrderNum" resultMap="orderMap">
+    	select t.*, ui.nickname, ui.avatar_url, ui.real_name, ui.mobile, oc.category_name, oc.category_id, oc.pic_url as 'category_pic_url', oc.price as 'category_price' from g_order t
+		left join base_member ui on t.member_id=ui.id
+		left join g_order_category oc on t.order_id = oc.order_id
+		where t.order_num = #{value}
+    </select>
+
+    <select id="queryObject" resultMap="orderMap">
+		select t.*, ui.nickname, ui.avatar_url, ui.real_name, ui.mobile, oc.category_name, oc.category_id, oc.pic_url as 'category_pic_url', oc.price as 'category_price' from g_order t
+		left join base_member ui on t.member_id=ui.id
+		left join g_order_category oc on t.order_id = oc.order_id
+		where t.order_id = #{value}
+	</select>
+
+    <select id="queryList" resultMap="orderMap">
+        select t.*, ui.nickname, ui.avatar_url, ui.real_name, ui.mobile, ui.avatar_url, ui.real_name, oc.category_id,
+        oc.category_name, oc.pic_url as 'category_pic_url'
+        from g_order t
+        left join base_member ui on t.member_id=ui.id
+        left join g_order_category oc on t.order_id = oc.order_id
+        <where>
+            <if test="orderNum != null and orderNum != ''">
+                and t.order_num like CONCAT('%',#{orderNum},'%')
+            </if>
+            <if test="mobile != null and mobile != ''">
+                and ui.mobile like CONCAT('%',#{mobile},'%')
+            </if>
+            <if test="orderStatus != null and orderStatus != -1">
+                and t.order_status = #{orderStatus}
+            </if>
+            <if test="memberId != null">
+                and t.member_id = #{memberId}
+            </if>
+            <if test="orderType != null">
+                and t.order_type = #{orderType}
+            </if>
+            <if test="statuses != null">
+                and order_status in
+                <foreach collection="statuses" item="status" open="(" separator="," close=")">
+                    #{status}
+                </foreach>
+            </if>
+            <if test="types != null">
+                and order_type in
+                <foreach collection="types" item="type" open="(" separator="," close=")">
+                    #{type}
+                </foreach>
+            </if>
+            <if test="categoryId != null and categoryId != ''">
+                and oc.category_id = #{categoryId}
+            </if>
+            <if test="minEndTime != null and minEndTime != ''">
+                and t.end_time &gt; #{minEndTime}
+            </if>
+        </where>
+        <choose>
+            <when test="sidx != null and sidx.trim() != ''">
+                order by t.${sidx} ${order}
+            </when>
+            <otherwise>
+                order by t.order_id desc
+            </otherwise>
+        </choose>
+        <if test="offset != null and limit != null">
+            limit #{offset}, #{limit}
+        </if>
+    </select>
+
+    <!-- 查询近7天已完成订单数 -->
+    <select id="queryOrderCount" resultType="java.util.Map">
+        SELECT date_format(create_time,'%Y-%m-%d') as createTime, count(1) count
+        FROM g_order t1
+        where DATE_SUB(CURDATE(), INTERVAL 7 DAY) &lt;= date(create_time)
+        <!-- order_status=4 已完成 -->
+        and order_status=4
+        GROUP BY date_format(create_time,'%Y-%m-%d')
+    </select>
+
+    <select id="queryTotal" resultType="int">
+        SELECT COUNT(1) FROM ( SELECT t.* FROM g_order t LEFT JOIN base_member ui ON t.member_id=ui.id
+        LEFT JOIN g_order_category oc ON t.order_id = oc.order_id
+        <where>
+            <if test="orderStatus != null and orderStatus != -1">
+                and order_status = #{orderStatus}
+            </if>
+            <if test="mobile != null and mobile != ''">
+                and ui.mobile like CONCAT('%',#{mobile},'%')
+            </if>
+            <if test="memberId != null">
+                and member_id = #{memberId}
+            </if>
+            <if test="orderType != null">
+                and order_type = #{orderType}
+            </if>
+            <if test="orderNum != null and orderNum != ''">
+                and order_num like CONCAT('%',#{orderNum},'%')
+            </if>
+            <if test="statuses != null">
+                and order_status in
+                <foreach collection="statuses" item="status" open="(" separator="," close=")">
+                    #{status}
+                </foreach>
+            </if>
+            <if test="types != null">
+                and order_type in
+                <foreach collection="types" item="type" open="(" separator="," close=")">
+                    #{type}
+                </foreach>
+            </if>
+        </where>
+        ) t
+    </select>
+
+    <insert id="save" parameterType="com.wfuhui.modules.order.entity.OrderEntity" useGeneratedKeys="true" keyProperty="orderId">
+		insert into g_order
+		(
+			`member_id`, 
+			`order_num`, 
+			`total_amount`, 
+			`order_status`, 
+			`remark`, 
+			`create_time`,
+			`store_id`,
+			`appoint_date`,
+			`start_time`,
+			`order_type`
+		)
+		values
+		(
+			#{memberId}, 
+			#{orderNum}, 
+			#{totalAmount}, 
+			#{orderStatus}, 
+			#{remark}, 
+			#{createTime},
+			#{storeId},
+			#{appointDate},
+			#{startTime},
+			#{orderType}
+		)
+	</insert>
+
+    <update id="update" parameterType="com.wfuhui.modules.order.entity.OrderEntity">
+        update g_order
+        <set>
+            <if test="orderStatus != null">`order_status` = #{orderStatus},</if>
+            <if test="qrCode != null">`qr_code` = #{qrCode}</if>
+        </set>
+        where order_id = #{orderId}
+    </update>
+
+    <delete id="delete">
+        delete from g_order where order_id = #{value}
+    </delete>
+
+    <delete id="deleteBatch">
+        delete from g_order where order_id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <update id="updateByOrderNum" parameterType="com.wfuhui.modules.order.entity.OrderEntity">
+        update g_order
+        <set>
+            <if test="orderStatus != null">`order_status` = #{orderStatus},</if>
+            <if test="endTime != null">`end_time` = #{endTime},</if>
+            <if test="payType != null">`pay_type` = #{payType}</if>
+        </set>
+        where order_num = #{orderNum}
+    </update>
+
+    <update id="updateByOrderTypes">
+        update g_order set order_status = #{orderStatus} where order_type in
+        <foreach collection="orderTypes" item="type" open="(" separator="," close=")">
+            #{type}
+        </foreach>
+        and appoint_date = #{appointDate}
+    </update>
+
+    <select id="queryTimber" resultType="com.wfuhui.modules.order.entity.OrderEntity">
+    	select t.* from g_order t where t.order_type = #{orderType} and t.create_time &lt; #{time} and t.order_status = 1
+    </select>
+
+    <update id="updateOccupy">
+		update g_order set order_status = #{orderStatus} where order_type = #{orderType} and create_time &lt; #{time} and order_status = 1
+	</update>
+
+</mapper>

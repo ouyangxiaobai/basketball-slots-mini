@@ -1,0 +1,4 @@
+/* pages/pay/index.wxss */
+.container{
+  text-align: center;
+}

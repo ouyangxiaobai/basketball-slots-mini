@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "确认订单",
+  "usingComponents": {
+    "dialog": "/components/dialog-wxapp/dialog",
+    "paySix": "/components/pay-six/paySix"
+  }
+}

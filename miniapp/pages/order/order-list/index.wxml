@@ -1,0 +1,64 @@
+<!-- pages/order/index.wxml -->
+<view class='container'>
+  <view class="weui-tab">
+    <view class="weui-navbar">
+      <block wx:for="{{tabs}}" wx:key="*this">
+        <view id="{{index}}" class="weui-navbar__item {{activeIndex == index ? 'weui-bar__item_on' : ''}}" bindtap="tabClick">
+          <view class="weui-navbar__title">{{item}}</view>
+        </view>
+      </block>
+      <view class="weui-navbar__slider" style="left: {{sliderLeft}}px; transform: translateX({{sliderOffset}}px); -webkit-transform: translateX({{sliderOffset}}px);"></view>
+    </view>
+    <view class="weui-tab__panel">
+      <view class="weui-tab__content">
+        <view class='order-no' wx:if="{{orderList.length == 0}}">
+          <image src='/images/order-no.png'></image>
+          <view>未发现订单</view>
+        </view>
+        <view class='weui-flex order' wx:for="{{orderList}}" wx:key="index" bindtap='orderDetail' data-status="{{item.orderStatus}}" data-id='{{item.orderId}}'>
+          <image src='{{item.orderCategory.picUrl}}'></image>
+          <view class='weui-flex__item order-info'>
+            <view class='weui-flex name'>
+              <view class='weui-flex weui-flex__item name'>
+                <view class='category-name'>{{item.orderCategory.categoryName}}</view>
+                <view class="order-type">
+                  <!-- <block wx:if="{{item.orderType == 1}}">
+                    场地
+                  </block>
+                  <block wx:if="{{item.orderType == 2}}">
+                    个人
+                  </block> -->
+                  <view class=''>{{item.createTime}}</view>
+                </view>
+                
+              </view>
+              <view class="action">
+                  <button size="mini" class='pay' wx:if="{{item.orderStatus == 2}}" plain="true">
+                    待入场
+                  </button>
+                  <button size="mini" class='pay' wx:if="{{item.orderStatus == 3}}" plain="true">
+                    已完成
+                  </button>
+                  <button size="mini" class='pay' wx:if="{{item.orderStatus == 0}}" plain="true">
+                    已取消
+                  </button>
+                  <button size="mini" bindtap='toPay' hidden='{{item.orderStatus != 1}}' data-id='{{item.orderId}}' plain="true" class='pay' data-ordernum='{{item.orderNum}}' data-totalamount='{{item.totalAmount}}'>
+                    去支付
+                  </button>
+                </view>
+            </view>
+            <view class='order-type'>预定日期：{{item.appointDate}}</view>
+            <view>
+              <view class='order-type' wx:for="{{item.orderGymList}}" wx:key="index">
+                {{item.gymName}} {{item.appointHour}}:00-{{item.appointHour+1}}:00
+              </view>
+            </view>
+            <!-- <view wx:if="{{item.orderCategory.categoryId == 6}}">
+              <view class='order-type' wx:for="{{item.orderGymList}}" wx:key="index">{{item.gymName}} X{{item.buyNum}}</view>
+            </view> -->
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

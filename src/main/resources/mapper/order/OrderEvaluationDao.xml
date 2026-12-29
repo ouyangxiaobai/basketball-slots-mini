@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wfuhui.modules.order.dao.OrderEvaluationDao">
+
+	<!-- 可根据自己的需求，是否要使用 -->
+    <resultMap type="com.wfuhui.modules.order.entity.OrderEvaluationEntity" id="evaluationMap">
+        <result property="id" column="id"/>
+        <result property="orderId" column="order_id"/>
+        <result property="content" column="content"/>
+        <result property="star" column="star"/>
+        <result property="userId" column="user_id"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+	<select id="queryObject" resultType="com.wfuhui.modules.order.entity.OrderEvaluationEntity">
+		select * from g_order_evaluation where id = #{value}
+	</select>
+
+	<select id="queryList" resultType="com.wfuhui.modules.order.entity.OrderEvaluationEntity">
+		select t.*, u.nickname as 'userInfo.nickName', u.avatar_url as 'userInfo.avatarUrl', gc.category_name as 'goodsCategory.categoryName'
+		from g_order_evaluation t 
+		left join base_member u on t.user_id = u.id
+		left join g_category gc on t.category_id = gc.id
+		<where>
+			<if test="categoryId != null">
+				t.category_id = #{categoryId}
+			</if>
+			<if test="orderId != null">
+				t.order_id = #{orderId}
+			</if>
+		</where>
+		
+        <choose>
+            <when test="sidx != null and sidx.trim() != ''">
+                order by ${sidx} ${order}
+            </when>
+			<otherwise>
+                order by t.id desc
+			</otherwise>
+        </choose>
+		<if test="offset != null and limit != null">
+			limit #{offset}, #{limit}
+		</if>
+	</select>
+	
+ 	<select id="queryTotal" resultType="int">
+		select count(*) from g_order_evaluation 
+	</select>
+	 
+	<insert id="save" parameterType="com.wfuhui.modules.order.entity.OrderEvaluationEntity">
+		insert into g_order_evaluation
+		(
+			`id`, 
+			`order_id`, 
+			`content`, 
+			`star`, 
+			`category_id`, 
+			`user_id`, 
+			`create_time`
+		)
+		values
+		(
+			#{id}, 
+			#{orderId}, 
+			#{content}, 
+			#{star},
+			#{categoryId},
+			#{userId}, 
+			#{createTime}
+		)
+	</insert>
+	 
+	<update id="update" parameterType="com.wfuhui.modules.order.entity.OrderEvaluationEntity">
+		update g_order_evaluation 
+		<set>
+			<if test="orderId != null">`order_id` = #{orderId}, </if>
+			<if test="content != null">`content` = #{content}, </if>
+			<if test="star != null">`star` = #{star}, </if>
+			<if test="createTime != null">`create_time` = #{createTime}</if>
+		</set>
+		where id = #{id}
+	</update>
+	
+	<delete id="delete">
+		delete from g_order_evaluation where id = #{value}
+	</delete>
+	
+	<delete id="deleteBatch">
+		delete from g_order_evaluation where id in 
+		<foreach item="id" collection="array" open="(" separator="," close=")">
+			#{id}
+		</foreach>
+	</delete>
+
+</mapper>

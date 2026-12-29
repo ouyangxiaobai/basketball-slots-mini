@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wfuhui.modules.gym.dao.GymDao">
+
+	<!-- 可根据自己的需求，是否要使用 -->
+    <resultMap type="com.wfuhui.modules.gym.entity.GymEntity" id="gymMap">
+        <result property="id" column="id"/>
+        <result property="gymName" column="gym_name"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="price" column="price"/>
+        <result property="describe" column="describe"/>
+        <result property="createTime" column="create_time"/>
+        <result property="gymType" column="gym_type"/>
+        <result property="status" column="status"/>
+        <result property="picUrl" column="pic_url"/>
+		<result property="num" column="num"/>
+		<result property="sort" column="sort"/>
+        <association property="category" javaType="com.wfuhui.modules.gym.entity.CategoryEntity">
+        	<result property="categoryName" column="category_name"/>
+        </association>
+    </resultMap>
+    
+    <sql id="base_column">
+    	id,gym_name,category_id,price,pic_url,create_time,status,gym_type,num
+    </sql>
+
+	<select id="queryObject" resultType="com.wfuhui.modules.gym.entity.GymEntity">
+		select * from g_gym where id = #{value}
+	</select>
+
+	<select id="queryList" resultMap="gymMap">
+		select g.id,g.gym_name,g.category_id,g.price,g.pic_url,g.create_time,g.status,g.gym_type,g.num,g.sort,c.category_name from g_gym g left join g_category c on g.category_id = c.id
+		<where>
+			<if test="categoryId != null and categoryId != ''">
+				and g.category_id = #{categoryId}
+			</if>
+			<if test="gymType != null and gymType != ''">
+				and g.gym_type = #{gymType}
+			</if>
+			<if test="gymTypes != null and gymType != ''">
+				and gym_type in 
+				<foreach collection="gymTypes" item="gymType" open="(" separator="," close=")">  
+				   #{gymType}
+				</foreach> 
+			</if>
+			<if test="gymName != null and gymName != ''">
+				and gym_name like CONCAT('%',#{gymName},'%')
+			</if>
+		</where>
+		
+        <choose>
+            <when test="sidx != null and sidx.trim() != ''">
+                order by ${sidx} ${order}
+            </when>
+			<otherwise>
+                order by g.id desc
+			</otherwise>
+        </choose>
+		<if test="offset != null and limit != null">
+			limit #{offset}, #{limit}
+		</if>
+	</select>
+	
+ 	<select id="queryTotal" resultType="int">
+		select count(*) from g_gym 
+		<where>
+			<if test="categoryId != null and categoryId != ''">
+				and category_id = #{categoryId}
+			</if>
+			<if test="gymType != null  and gymType != ''">
+				and gym_type = #{gymType}
+			</if>
+			<if test="gymTypes != null  and gymTypes != ''">
+				and gym_type in 
+				<foreach collection="gymTypes" item="gymType" open="(" separator="," close=")">  
+				   #{gymType}
+				</foreach> 
+			</if>
+			<if test="gymName != null and gymName != ''">
+				and gym_name like CONCAT('%',#{gymName},'%')
+			</if>
+		</where>
+	</select>
+	 
+	<insert id="save" parameterType="com.wfuhui.modules.gym.entity.GymEntity" useGeneratedKeys="true" keyProperty="id">
+		insert into g_gym
+		(
+			`gym_name`, 
+			`category_id`, 
+			`price`, 
+			`describe`, 
+			`create_time`,
+			`create_by`,
+			`store_id`,
+			`gym_type`,
+			`status`,
+			`pic_url`,
+			`num`,
+			`sort`
+		)
+		values
+		(
+			#{gymName}, 
+			#{categoryId}, 
+			#{price}, 
+			#{describe}, 
+			#{createTime},
+			#{createBy},
+			#{storeId},
+			#{gymType},
+			#{status},
+			#{picUrl},
+			#{num},
+			#{sort}
+		)
+	</insert>
+	 
+	<update id="update" parameterType="com.wfuhui.modules.gym.entity.GymEntity">
+		update g_gym 
+		<set>
+			<if test="gymName != null">`gym_name` = #{gymName}, </if>
+			<if test="categoryId != null">`category_id` = #{categoryId}, </if>
+			<if test="price != null">`price` = #{price}, </if>
+			<if test="describe != null">`describe` = #{describe}, </if>
+			<if test="createTime != null">`create_time` = #{createTime},</if>
+			<if test="gymType != null">`gym_type` = #{gymType},</if>
+			<if test="status != null">`status` = #{status},</if>
+			<if test="picUrl != null">`pic_url` = #{picUrl},</if>
+			<if test="num != null">`num` = #{num},</if>
+			<if test="sort != null">`sort` = #{sort}</if>
+		</set>
+		where id = #{id}
+	</update>
+	
+	<delete id="delete">
+		delete from g_gym where id = #{value}
+	</delete>
+	
+	<delete id="deleteBatch">
+		delete from g_gym where id in 
+		<foreach item="id" collection="array" open="(" separator="," close=")">
+			#{id}
+		</foreach>
+	</delete>
+
+</mapper>

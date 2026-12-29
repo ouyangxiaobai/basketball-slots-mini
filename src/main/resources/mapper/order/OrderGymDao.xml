@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wfuhui.modules.order.dao.OrderGymDao">
+
+	<!-- 可根据自己的需求，是否要使用 -->
+    <resultMap type="com.wfuhui.modules.order.entity.OrderGymEntity" id="orderGymMap">
+        <result property="id" column="id"/>
+        <result property="orderId" column="order_id"/>
+        <result property="gymId" column="gym_id"/>
+        <result property="gymName" column="gym_name"/>
+        <result property="buyNum" column="buy_num"/>
+        <result property="picUrl" column="pic_url"/>
+        <result property="price" column="price"/>
+        <result property="appointDate" column="appoint_date"/>
+        <result property="appointHour" column="appoint_hour"/>
+    </resultMap>
+
+	<select id="queryObject" resultType="com.wfuhui.modules.order.entity.OrderGymEntity">
+		select * from g_order_gym where id = #{value}
+	</select>
+	
+	<select id="queryByOrderNum" resultType="com.wfuhui.modules.order.entity.OrderGymEntity">
+		select og.* from g_order_gym og left join g_order o on og.order_id = o.order_id where o.order_num = #{value}
+	</select>
+	
+	<select id="queryByTime" resultType="com.wfuhui.modules.order.entity.OrderGymEntity">
+		select og.* from g_order_gym og left join g_order o on og.order_id = o.order_id where og.appoint_date = #{appointDate} and og.appoint_hour = #{appointHour} and og.gym_id = #{gymId} and o.order_status = 1
+	</select>
+	
+	<select id="queryByHour" resultType="com.wfuhui.modules.order.entity.OrderGymEntity">
+		select og.* from g_order_gym og left join g_order o on og.order_id = o.order_id where og.appoint_date = #{appointDate} and og.appoint_hour = #{appointHour} and o.member_id = #{memberId} limit 1
+	</select>
+	
+	<select id="queryReserved" resultType="com.wfuhui.modules.order.entity.OrderGymEntity">
+		select og.*,o.order_num,oc.category_id,oc.category_name from g_order_gym og left join g_order o on og.order_id = o.order_id
+		left join g_order_category oc on oc.order_id = o.order_id
+		where o.order_status in (2, 3) and oc.category_id = #{categoryId} and o.appoint_date = #{appointDate}
+		<if test="memberId != null">
+			and o.member_id = #{memberId}
+		</if>
+	</select>
+
+	<select id="queryList" resultType="com.wfuhui.modules.order.entity.OrderGymEntity">
+		select * from g_order_gym
+		<include refid="queryListWhere"/>
+
+        <choose>
+            <when test="sidx != null and sidx.trim() != ''">
+                order by ${sidx} ${order}
+            </when>
+			<otherwise>
+                order by id desc
+			</otherwise>
+        </choose>
+		<if test="offset != null and limit != null">
+			limit #{offset}, #{limit}
+		</if>
+	</select>
+
+ 	<select id="queryTotal" resultType="int">
+		select count(*) from g_order_gym
+		<include refid="queryListWhere"/>
+	</select>
+
+	<sql id="queryListWhere">
+		<where>
+			<if test="orderId != null">
+				and order_id = ${orderId}
+			</if>
+			<if test="gymId != null">
+				and gym_id = #{gymId}
+			</if>
+			<if test="date != null">
+				and appoint_date = #{appointDate}
+			</if>
+			<if test="hour != null">
+				and appoint_hour = #{appointHour}
+			</if>
+			<if test="afterDays != null">
+				and date_format(appoint_date, "%Y%m%d")>=date_format(now(), "%Y%m%d")
+			</if>
+		</where>
+	</sql>
+	 
+	<insert id="save" parameterType="com.wfuhui.modules.order.entity.OrderGymEntity" useGeneratedKeys="true" keyProperty="id">
+		insert into g_order_gym
+		(
+			`order_id`, 
+			`gym_id`,
+			`gym_name`,
+			`buy_num`,
+			`pic_url`,
+			`appoint_date`,
+			`appoint_hour`,
+			`price`
+		)
+		values
+		(
+			#{orderId}, 
+			#{gymId},
+			#{gymName},
+			#{buyNum},
+			#{picUrl},
+			#{appointDate},
+			#{appointHour},
+			#{price}
+		)
+	</insert>
+	 
+	<update id="update" parameterType="com.wfuhui.modules.order.entity.OrderGymEntity">
+		update g_order_gym 
+		<set>
+			<if test="orderId != null">`order_id` = #{orderId}, </if>
+			<if test="gymId != null">`gym_id` = #{gymId}</if>
+		</set>
+		where id = #{id}
+	</update>
+	
+	<delete id="delete">
+		delete from g_order_gym where id = #{value}
+	</delete>
+	
+	<delete id="deleteBatch">
+		delete from g_order_gym where id in 
+		<foreach item="id" collection="array" open="(" separator="," close=")">
+			#{id}
+		</foreach>
+	</delete>
+
+</mapper>

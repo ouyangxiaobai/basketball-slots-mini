@@ -1,0 +1,145 @@
+/* pages/shop/index.wxss */
+@import "../../wxStar/wxStar.wxss";
+
+.banner {
+  height: 300rpx;
+}
+
+.banner-image {
+  width: 750rpx;
+  height: 300rpx;
+}
+
+.weui-navbar__slider {
+  width: 57.6px;
+}
+
+.weui-tab {
+  background: #fff;
+}
+
+.weui-tab__content {
+  padding: 20rpx;
+  background: #eee;
+}
+
+.appoint-time {
+  width: 190rpx;
+  height: 190rpx;
+  text-align: center;
+  background: #fff;
+  border-radius: 6rpx;
+  display: inline-block;
+  vertical-align: middle;
+  margin: 20rpx 20rpx 20rpx 0;
+}
+
+.appoint-time:first-child {
+  margin-left: 20rpx;
+}
+
+.appoint-time:last-child {
+  margin-right: 20rpx;
+}
+
+.appoint-time .week {
+  font-size: 28rpx;
+}
+
+.appoint-time .day {
+  font-size: 24rpx;
+}
+
+.appoint-time .btn {
+  font-size: 24rpx;
+  padding-left: 22rpx;
+  padding-right: 22rpx;
+  border-radius: 20rpx;
+  display: inline;
+  color: #34c0ee;
+  border-color: #34c0ee;
+}
+
+button[type=primary][plain] {
+  color: #34c0ee;
+  border-color: #34c0ee;
+}
+
+.appoint-time .info {
+  height: 190rpx;
+  width: 190rpx;
+  text-align: center;
+  vertical-align: middle;
+  display: table-cell;
+}
+
+.content {
+  padding: 20rpx;
+  background: #fff;
+  margin-bottom: 10rpx;
+}
+
+.content .title {
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+.weui-navbar__item {
+  width: 112rpx;
+  display: inline-block;
+}
+
+.scroll-view_category {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.weui-bar__item_on {
+  border-bottom: 6rpx solid #34c0ee;
+}
+
+.scroll-view_H {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.weui-tab__panel {
+  padding-top: 0;
+}
+
+.profile {
+  font-size: 28rpx;
+}
+
+.evaluation-list {
+  border-bottom: 1rpx solid #eee;
+  font-size: 28rpx;
+  padding: 20rpx;
+}
+
+.evaluation-list image {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  margin-right: 20rpx;
+}
+
+.evaluation-list .time {
+  color: #888;
+  font-size: 26rpx;
+}
+
+.star {
+  width: 200rpx;
+}
+
+.wx-star {
+  line-height: 32rpx;
+  font-size: 30rpx;
+  height: 32rpx;
+  margin: 0;
+}
+
+.weui-flex {
+  align-items: center;
+}

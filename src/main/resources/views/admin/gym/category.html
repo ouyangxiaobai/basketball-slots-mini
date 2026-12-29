@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>项目管理</title>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+<link rel="stylesheet" href="/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/font-awesome.min.css">
+  <link rel="stylesheet" href="/css/AdminLTE.min.css">
+  <link rel="stylesheet" href="/css/all-skins.min.css">
+  <link rel="stylesheet" href="/plugins/bootstrap-table/bootstrap-table.min.css">
+  <link rel="stylesheet" href="/plugins/jqfileupload/css/jquery.fileupload.css">
+  <link rel="stylesheet" href="/css/main.css">
+<style>
+	.status-detail-table td{
+		border: 1px solid gray;
+		width:100px;
+		text-align:center;
+		height: 30px;
+	}
+	.status-detail-table td div{
+		line-height: 30px;
+	}
+</style>
+</head>
+<body class="hold-transition skin-blue sidebar-mini">
+<div id="rrapp" v-cloak class="wrapper">
+  <main-header></main-header>
+  <main-sidebar></main-sidebar>
+  <!-- Content Wrapper. Contains page content -->
+  <div class="content-wrapper">
+    <!-- Content Header (Page header) -->
+    <content-header title="项目管理"></content-header>
+    <!-- Main content -->
+    <section class="content">
+		<div v-show="show == 'list'">
+			<div class="box">
+				<div class="box-header with-border">
+	              <h3 class="box-title">列表</h3>
+	            </div><!-- /.box-header -->
+	            <div class="box-body">
+					<div class="form-group">
+						<a class="btn btn-primary" @click="add"><i class="fa fa-plus"></i>&nbsp;新增</a>
+						<a class="btn btn-primary" @click="update"><i class="fa fa-pencil-square-o"></i>&nbsp;修改</a>
+						<a class="btn btn-primary" @click="del"><i class="fa fa-trash-o"></i>&nbsp;删除</a>
+					</div>
+					<table id="table"></table>
+				</div>
+			</div>
+	    </div>
+	    
+	    <div v-show="show == 'status'">
+			<div class="box">
+				<div class="box-header with-border">
+	              <h3 class="box-title">状态</h3>
+	            </div><!-- /.box-header -->
+	            <div class="box-body">
+	            	<div class="row">
+		            	<div class="form-group col-md-2">
+		            	<select id="selectDate" class="form-control" @change="changeDate">
+		            		<option v-for="date in dates">{{date}}</option>
+		            	</select>
+		            	</div>
+	            	</div>
+	            	<table class="status-detail-table">
+	            		<tbody>
+	            			<tr>
+	            				<td></td>
+	            				<td v-for="time in times" :value="time">
+	            					<input type="button" name="checkTime" style="padding:2px" @click="checkradio(time)" :value="time+':00~'+(parseInt(time)+1)+':00'"/>
+	            				</td>
+	            			</tr>
+	            			<tr v-for="gym in appoint" :value="gym.gymName">
+	            				<td><input type="button" name="checkbutton" style="width:60px" @click="checkbutton(gym.gymName)" :value="gym.gymName"/></td>
+	            				<td v-for="time in gym.timeList" >
+	            					<div style="background:#8bc34a;width:100%;height:100%" v-if="time.status == 1" @click="changeStatus(time.gymId, time.time, time.price, time.status)">
+	            					{{time.price}}
+	            					</div>
+	            					<div style="background:#aaa;width:100%;height:100%" v-if="time.status == 0" @click="changeStatus(time.gymId, time.time, time.price, time.status)">
+	            					{{time.price}}
+	            					</div>
+	            					<div style="background:#e64340;width:100%;height:100%" v-if="time.status == 2">
+	            					{{time.price}}
+	            					</div>
+	            				</td>
+	            			</tr>
+	            		</tbody>
+	            	</table>
+	            	
+	            	<div style="display:flex;margin-top:10px;">
+	            		<div style="width:50px;text-align:center;margin-right:10px;">
+		            		<div style="height:20px;background:#8bc34a"></div>
+		            		<label>可预定</label>
+	            		</div>
+	            		
+	            		<div style="width:50px;text-align:center;margin-right:10px;">
+		            		<div style="height:20px;background:#aaa">
+		            		</div>
+		            		<label>停用</label>
+	            		</div>
+	            		
+	            		<div style="width:50px;text-align:center;margin-right:10px;">
+		            		<div style="height:20px;background:#e64340">
+		            		</div>
+		            		<label>已预订</label>
+	            		</div>
+	            	</div>
+	            	
+	            	<button class="btn btn-primary" @click="saveStatus">保存</button>
+	            	<button class="btn btn-warning"  @click="reload">返回</button>
+		         </div>
+	         </div>
+	     </div>
+	    
+	    <div v-show="show == 'add'">
+			<div class="box">
+				<div class="box-header with-border">
+	              <h3 class="box-title">{{title}}</h3>
+	            </div><!-- /.box-header -->
+	            <div class="box-body">
+					<form class="form-horizontal">
+						<div class="form-group">
+						   	<div class="col-sm-2 control-label">Banner<span class="text-danger">*</span></div>
+						   	<div class="col-sm-7">
+						        <!-- The fileinput-button span is used to style the file input field as button -->
+							    <span class="btn btn-success fileinput-button">
+							        <i class="glyphicon glyphicon-plus"></i>
+							        <span>选择图片...</span>
+							        <!-- The file input field used as target for the file upload widget -->
+							        <input id="fileuploadBanner" type="file" name="file" multiple>
+							    </span>
+							   	 建议750*300px;200kb以内
+							    <br>
+							    <!-- The container for the uploaded files -->
+							    <div id="files" class="files">
+							    	<div>
+							    		<img id="bannerUrl" alt="" width="200px" v-bind:src="category.bannerUrl">
+							    		<input name="bannerUrl" type="hidden" v-model="category.bannerUrl"/>
+							    	</div>
+							    </div>
+						    </div>
+						</div>
+					
+						<div class="form-group">
+						   	<div class="col-sm-2 control-label">项目名称<span class="text-danger">*</span></div>
+						   	<div class="col-sm-7">
+						      <input type="text" class="form-control" v-model="category.categoryName" placeholder="项目名称"/>
+						    </div>
+						</div>
+						<div class="form-group">
+						   	<div class="col-sm-2 control-label">图片</div>
+						   	<div class="col-sm-7">
+						        <!-- The fileinput-button span is used to style the file input field as button -->
+							    <span class="btn btn-success fileinput-button">
+							        <i class="glyphicon glyphicon-plus"></i>
+							        <span>选择图片...</span>
+							        <!-- The file input field used as target for the file upload widget -->
+							        <input id="fileupload" type="file" name="file" multiple>
+							    </span>
+							              建议54*54px;10kb以内
+							    <br>
+							    <!-- The container for the uploaded files -->
+							    <div id="files" class="files">
+							    	<div>
+							    		<img id="picUrl" alt="" width="50px" v-bind:src="category.picUrl">
+							    		<input name="picUrl" type="hidden" v-model="category.picUrl"/>
+							    	</div>
+							    </div>
+						    </div>
+						</div>
+						<div class="form-group">
+						   	<div class="col-sm-2 control-label">价格</div>
+						   	<div class="col-sm-7">
+						      <input type="number" class="form-control" v-model="category.price" placeholder="1人1小时价格"/>
+						    </div>
+						</div>
+						<div class="form-group">
+						   	<div class="col-sm-2 control-label">排序</div>
+						   	<div class="col-sm-7">
+						      <input type="number" class="form-control" v-model="category.sort" placeholder="排序"/>
+						    </div>
+						</div>
+
+						<div class="form-group">
+							<div class="col-sm-2 control-label">场地要求</div>
+							<div class="col-sm-7">
+								<textarea rows="4" class="form-control" v-model="category.description" placeholder="场地要求">
+								</textarea>
+							</div>
+						</div>
+						<div class="form-group">
+							<div class="col-sm-2 control-label"></div> 
+							<input type="button" class="btn btn-primary" @click="saveOrUpdate" value="确定"/>
+							&nbsp;&nbsp;<input type="button" class="btn btn-warning" @click="reload" value="返回"/>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</section>
+	</div>
+</div>
+<script src="/js/jquery.min.js"></script>
+<script src="/js/vue.min.js"></script>
+<script src="/js/router.js"></script>
+<script src="/js/bootstrap.min.js"></script>
+<script src="/plugins/layer/layer.js"></script>
+<script src="/plugins/bootstrap-table/bootstrap-table.min.js"></script>
+<script src="/js/app.js"></script>
+<script src="/js/admin/components.js"></script>
+<script src="/js/admin/common.js"></script>
+	<script src="/plugins/jqfileupload/js/vendor/jquery.ui.widget.js"></script>
+	<script src="/plugins/jqfileupload/js/jquery.fileupload.js"></script>
+<script src="/js/admin/gym/category.js"></script>
+<script type="text/javascript">
+$(function(){
+	// Change this to the location of your server-side upload handler:
+    var url = "/api/fileupload/upload";
+    $('#fileupload').fileupload({
+        url: url,
+        dataType: 'json',
+        acceptFileTypes:  /(\.|\/)(gif|jpe?g|png)$/i,
+        maxFileSize: 10240,
+        done: function (e, data) {
+            if(data.result.code == 0){
+                $("#picUrl").attr("src", data.result.url);
+                vm.category.picUrl = data.result.url;
+            }
+        }
+    }).prop('disabled', !$.support.fileInput)
+        .parent().addClass($.support.fileInput ? undefined : 'disabled');
+    
+    $('#fileuploadBanner').fileupload({
+        url: url,
+        dataType: 'json',
+        acceptFileTypes:  /(\.|\/)(gif|jpe?g|png)$/i,
+        maxFileSize: 10240,
+        done: function (e, data) {
+            if(data.result.code == 0){
+                $("#bannerUrl").attr("src", data.result.url);
+                vm.category.bannerUrl = data.result.url;
+            }
+        }
+    }).prop('disabled', !$.support.fileInput)
+        .parent().addClass($.support.fileInput ? undefined : 'disabled');
+})
+</script>
+</body>
+</html>

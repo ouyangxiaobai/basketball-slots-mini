@@ -1,0 +1,88 @@
+<wxs module="filters" src="../../utils/addmul.wxs"></wxs>
+<view class="container">
+  <form bindsubmit='submitForm'>
+    <scroll-view class="scroll-view_H" scroll-x>
+      <view class='appoint-time' data-date="{{item.date}}" wx:for="{{dates}}" wx:key="*this" bindtap='tabDate'>
+        <view class='info {{item.date == date?"checked":""}}'>
+          <view class='week'>{{item.week}}</view>
+          <view class="day">{{item.day}}</view>
+        </view>
+      </view>
+    </scroll-view>
+
+    <view class='gym-info'>
+      <view class='time-list'>
+         <!-- <view  class="time_A">
+        </view> -->
+        <view wx:for="{{times}}" wx:key="index" class="time">
+          {{item}}:00-
+        </view>
+      </view>
+      <view class='money'>
+        <scroll-view class="scroll-view_H" scroll-x>
+          <view>
+            <view class=''>
+              <view class="gym-name" wx:for="{{gymList}}" wx:key="index">
+                {{item.gymName}}
+              </view>
+            </view>
+            <block wx:for="{{gymList}}" wx:for-index="gymIndex" wx:key="*this" wx:for-item="gym">
+              <view class='money-item'>
+                <block wx:for="{{gym.timeList}}" wx:for-index="timeIndex" wx:key="*this" wx:for-item="time">
+
+                  <view wx:if="{{time.status == 1}}" data-timeindex='{{timeIndex}}' data-gymindex='{{gymIndex}}' class="price item-on" catchtap='tabTime' data-status="{{time.status}}" data-gymname='{{gym.gymName}}' data-id='{{gym.gymId}}' data-price='{{time.price}}' data-time='{{time.time}}'>
+                    ￥{{time.price}}
+                  </view>
+
+                  <view wx:if="{{time.status == 0}}"  data-timeindex='{{timeIndex}}' data-gymindex='{{gymIndex}}' class="price item-off" data-status="{{time.status}}" data-gymname='{{gym.gymName}}' data-id='{{gym.gymId}}' data-price='{{time.price}}' data-time='{{time.time}}'>
+                    ￥{{time.price}}
+                  </view>
+
+                  <view wx:if="{{time.status == 2}}"  data-timeindex='{{timeIndex}}' data-gymindex='{{gymIndex}}' class="price item-sel" data-status="{{time.status}}" data-gymname='{{gym.gymName}}' data-id='{{gym.gymId}}' data-price='{{time.price}}' data-time='{{time.time}}'>
+                    ￥{{time.price}}
+                  </view>
+
+                  <view wx:if="{{time.status == 9}}"  data-timeindex='{{timeIndex}}' data-gymindex='{{gymIndex}}' class="price item-my" catchtap='tabTime' data-status="{{time.status}}" data-gymname='{{gym.gymName}}' data-id='{{gym.gymId}}' data-price='{{time.price}}' data-time='{{time.time}}'>
+                    ￥{{time.price}}
+                  </view>
+                </block>
+              </view>
+            </block>
+          </view>
+        </scroll-view>
+      </view>
+      <view style="clear:both;height:0"></view>
+    </view>
+
+    <view class='weui-flex status' wx:if="{{selectGym.length == 0}}">
+      <view class='weui-flex__item item-content'>
+        <view class='item-on'></view>
+        <view class='item-text'>可预定</view>
+      </view>
+      <view class='weui-flex__item item-content'>
+        <view class='item-sel'></view>
+        <view class='item-text'>已预订</view>
+      </view>
+      <view class='weui-flex__item item-content'>
+        <view class='item-off'></view>
+        <view class='item-text'>停用</view>
+      </view>
+      <view class='weui-flex__item item-content'>
+        <view class='item-my'></view>
+        <view class='item-text'>我的选择</view>
+      </view>
+    </view>
+
+    <view class="weui-flex gym-selected" wx:if="{{selectGym.length > 0}}">
+      <view class="item-seleted" wx:for="{{selectGym}}" wx:key="index">
+        <view class="time-tiles">{{item.appointHour}}:00-{{item.appointHour+1}}:00</view>
+        <view class='name'>{{item.gymName}}</view>
+      </view>
+    </view>
+
+    <view class="weui-btn-area">
+      <button class="buy" bindtap='buy' wx:if="{{totalAmount}}">￥{{filters.toFix(totalAmount)}}提交订单</button>
+      <button class="buy-no" bindtap='buy' wx:if="{{!totalAmount}}">请选择场地</button>
+    </view>
+  </form>
+</view>

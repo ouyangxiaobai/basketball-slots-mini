@@ -1,0 +1,89 @@
+<!--pages/order-confirm/index.wxml-->
+<wxs module="filters" src="../../../utils/addmul.wxs"></wxs>
+<view class='container'>
+  <view class='order-info'>
+    <view class='store-name'>
+      {{storeName}}
+    </view>
+
+    <view class='gym-info'>
+      <view class='weui-flex category'>
+        <view class='title'>
+          {{order.orderCategory.categoryName}}
+        </view>
+        <view class='date'>{{order.appointDate}}</view>
+      </view>
+
+      <view class='weui-flex'>
+        <view class='name'>场地：</view>
+        <view class='value'>
+          <view class='time' wx:for="{{order.orderGymList}}" wx:key="index">
+            {{item.gymName}} {{item.appointHour}}:00-{{item.appointHour+1}}:00
+          </view>
+        </view>
+      </view>
+
+      <!-- <view class='weui-flex swim' wx:for="{{order.orderGymList}}" wx:key="index" wx:if="{{order.orderCategory.categoryId == 6}}">
+        <view class='weui-flex__item swim-name'>{{item.gymName}}{{item.price}}/位</view>
+        <view class='swim-num'>
+          X{{item.buyNum}}
+        </view>
+      </view> -->
+    </view>
+  </view>
+
+  <view class="list">
+    <view class='weui-flex item'>
+      <view class='weui-flex__item'>支付方式</view>
+      <picker bindchange="bindPayType" value="{{index}}" range="{{payTypes}}">
+        <view>{{payTypes[payIndex]}}</view>
+      </picker>
+
+      <view class="weui-cell__ft weui-cell__ft_in-access"></view>
+    </view>
+  </view>
+  <!-- 暂时不开放 -->
+  <!-- <view class="list">
+    <view class='weui-flex item'>
+      <view class='weui-flex__item'>优惠卷</view>
+      <picker bindchange="bindCoupon" value="{{index}}" range="{{coupons}}">
+        <view>{{coupons[couponIndex]}}</view>
+      </picker>
+
+      <view class="weui-cell__ft weui-cell__ft_in-access"></view>
+    </view>
+    <view class='weui-flex item'>
+      <view class='weui-flex__item'>会员卡</view>
+      <picker bindchange="bindCard" value="{{index}}" range="{{cards}}">
+        <view>{{cards[cardIndex]}}</view>
+      </picker>
+
+      <view class="weui-cell__ft weui-cell__ft_in-access"></view>
+    </view>
+  </view> -->
+
+  <view class='weui-footer weui-footer_fixed-bottom'>
+    <view class='weui-flex amount'>
+      <view class='agreement'>
+        <image src='/images/agreement.png'></image>
+        已阅读同意
+        <label bindtap='showExplain' class='blue'>免责声明</label>
+      </view>
+      <view class='pay-amount'>需支付金额￥{{filters.toFix(totalAmount)}}</view>
+    </view>
+    <form report-submit="true" bindsubmit='pay'>
+    <view class="formv"><button class="buy" form-type='submit' >立即支付</button></view>
+    <view class="formv"><button bindtap="off"> 取消</button></view>
+    </form>
+  </view>
+
+  <dialog visible="{{dialogvisible}}" title="{{title}}" opacity="{{opacity}}" show-close="{{options.showclose}}" show-footer="{{options.showfooter}}" close-on-click-modal="{{options.closeonclickmodal}}" bindclose="handleClose" bindopen="handleOpen" bindconfirm="handleConfirm">
+    <view>
+      <input class='password' type='password' placeholder='请输入支付密码' bindinput="getPassword"></input>
+      <!--<paySix bindvalueSix="valueSix" input_value="{{inputData.input_value}}" value_length="{{inputData.value_length}}" isNext="{{inputData.isNext}}" get_focus="{{inputData.get_focus}}" focus_class="{{inputData.focus_class}}" value_num="{{inputData.value_num}}"
+        height="{{inputData.height}}" width="{{inputData.width}}" see="{{inputData.see}}" interval="{{inputData.interval}}">
+      </paySix>-->
+    </view>
+  </dialog>
+
+</view>

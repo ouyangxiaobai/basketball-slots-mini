@@ -1,0 +1,60 @@
+<!--index.wxml-->
+<view class="container">
+  <view class="swiper-container">
+    <swiper class="swiper_box" autoplay="{{autoplay}}" interval="{{interval}}" duration="{{duration}}" style="height:{{bannerHeight}}px" indicator-color="#888" indicator-active-color="#fff" indicator-dots="true">
+      <block wx:for="{{bannerList}}" wx:key="index">
+        <swiper-item>
+          <image bindtap="tapBanner" data-id="{{item.link}}" src="{{item.picUrl}}" class="slide-image" />
+        </swiper-item>
+      </block>
+    </swiper>
+  </view>
+
+  <view class="category-container" style='height:{{categoryHeight}}px'>
+    <view class="weui-grids">
+      <block wx:for="{{categoryList}}" wx:key="index">
+        <view bindtap='toProject' data-id='{{item.id}}' class="weui-grid category">
+          <image class="weui-grid__icon" src="{{item.picUrl}}" />
+          <view class="weui-grid__label">{{item.categoryName}}</view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <view class="gym-container" style='height:{{shopHeight}}px'>
+    <view>
+    <view class='weui-flex shop'>
+      <image class='logo' src='{{store.logo}}'></image>
+      <view class="weui-flex__item shop-info">
+        <view class='weui-flex'>
+          <view class='weui-flex__item'>
+            <view class='shop-name'>{{store.name}}</view>
+            <view class='shop-address'>营业时间:{{store.businessHours}}</view>
+          </view>
+          <image src='/images/phone.png' class='phone' bindtap='phone'></image>
+        </view>
+        <view class='shop-address'>地址:{{store.address}}</view>
+      </view>
+    </view>
+    <view class="weui-grids">
+      <block wx:for="{{store.tags}}" wx:key="index">
+        <view class="weui-grid tag">
+          <label>{{item}}</label>
+          <image src='/images/tag.png'></image>
+        </view>
+      </block>
+    </view>
+    </view>
+  </view>
+
+  <view class="weui-flex notice" wx:if="{{notice != null}}"  style='height:{{noticeHeight}}px'>
+    <image src='/images/notice.png' mode='widthFix'></image>
+    <view>您预定的
+      <label class='notice-text'>{{notice.categoryName}}{{notice.gymName}}</label>将在
+      <label class='notice-text'>{{notice.appointHour}}:00</label>点进场</view>
+  </view>
+    <view class="weui-flex notice" wx:if="{{notice == null}}"  style='height:{{noticeHeight}}px'>
+    <image src='/images/notice.png' mode='widthFix'></image>
+    <view>暂无通知</view>
+  </view>
+</view>

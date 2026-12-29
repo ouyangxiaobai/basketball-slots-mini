@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>订单管理</title>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+<link rel="stylesheet" href="/css/bootstrap.min.css">
+<link rel="stylesheet" href="/css/font-awesome.min.css">
+<link rel="stylesheet" href="/css/AdminLTE.min.css">
+<link rel="stylesheet" href="/css/all-skins.min.css">
+<link rel="stylesheet" href="/plugins/bootstrap-table/bootstrap-table.min.css">
+<link rel="stylesheet" href="/plugins/jqfileupload/css/jquery.fileupload.css">
+<link rel="stylesheet" href="/css/main.css">
+</head>
+<body class="hold-transition skin-blue sidebar-mini">
+<div id="rrapp" v-cloak class="wrapper">
+	<main-header></main-header>
+	<main-sidebar></main-sidebar>
+	<!-- Content Wrapper. Contains page content -->
+	<div class="content-wrapper">
+		<!-- Content Header (Page header) -->
+		<content-header title="订单管理"></content-header>
+		<!-- Main content -->
+		<section class="content">
+		<div v-show="showList">
+			<div class="box">
+				<div class="box-header with-border">
+				  <h3 class="box-title">列表</h3>
+				</div><!-- /.box-header -->
+				<div class="box-body">
+					<div class="grid-btn">
+						<div class="form-group col-md-2">
+							<input type="text" class="form-control" maxlength="11" 
+								onkeyup="this.value=this.value.replace(/\D/g,'')"
+				      	 		onafterpaste="this.value=this.value.replace(/\D/g,'')" 
+				      	 		v-model="q.mobile" @keyup.enter="query" placeholder="电话号码">
+						</div>
+						<div class="form-group col-md-2">
+							<select class="form-control" v-model="q.orderStatus">
+								<option value="-1">--请选择--</option>
+								<option value="0">已取消</option>
+								<option value="1">待付款</option>
+								<option value="2">未完成</option>
+								<option value="3">已完成</option>
+							</select>
+						</div>
+						<a class="btn btn-default" @click="query">查询</a>
+						<a class="btn btn-primary" @click="unsub"><i class="fa fa-pencil-square-o"></i>&nbsp;退订</a>
+						<a class="btn btn-warning" @click="complete"><i class="fa fa-pencil-square-o"></i>&nbsp;完成</a>
+						<a class="btn btn-primary" @click="del"><i class="fa fa-trash-o"></i>&nbsp;删除</a>
+					</div>
+					<table id="table"></table>
+				</div>
+			</div>
+		</div>
+
+		<div v-show="!showList">
+			<div class="row">
+				<div class="col-sm-6">
+					<div class="box">
+						<div class="box-header with-border">
+						  <h3 class="box-title">订单信息</h3>
+						</div><!-- /.box-header -->
+						<div class="box-body">
+							<form class="form-horizontal">
+								<div class="form-group">
+									<div class="col-sm-2 control-label">订单编号</div>
+									<div class="col-sm-7">
+									  <div class="checkbox">
+										<label>
+											{{order.orderNum}}
+										</label>
+									  </div>
+									</div>
+								</div>
+								<div class="form-group">
+									<div class="col-sm-2 control-label">订单金额</div>
+									<div class="col-sm-7">
+									  <div class="checkbox">
+										<label>
+											{{order.totalAmount}}
+										</label>
+									  </div>
+									</div>
+								</div>
+								<div class="form-group">
+									<div class="col-sm-2 control-label">订单状态</div>
+									<div class="col-sm-7">
+									  <div class="checkbox">
+										<label v-if="order.orderStatus == 0">
+											已取消
+										</label>
+										<label v-if="order.orderStatus == 1">
+											待付款
+										</label>
+										<label v-if="order.orderStatus == 2">
+											未完成
+										</label>
+										<label v-if="order.orderStatus == 3">
+											已完成
+										</label>
+									  </div>
+									</div>
+								</div>
+								<div class="form-group">
+									<div class="col-sm-2 control-label">下单时间</div>
+									<div class="col-sm-7">
+									  <div class="checkbox">
+										<label>
+											{{order.createTime}}
+										</label>
+									  </div>
+									</div>
+								</div>
+								<div class="form-group">
+									<div class="col-sm-2 control-label">备注</div>
+									<div class="col-sm-7">
+									  <div class="checkbox">
+										<label>
+											{{order.remark}}
+										</label>
+									  </div>
+									</div>
+								</div>
+							</form>
+						</div>
+					</div>
+				</div>
+				<div class="col-sm-6">
+					<div class="box">
+					<div class="box-header with-border">
+					  <h3 class="box-title">收货地址</h3>
+					</div><!-- /.box-header -->
+					<div class="box-body">
+						<form class="form-horizontal">
+							<div class="form-group">
+								<div class="col-sm-2 control-label">联系人</div>
+								<div class="col-sm-7">
+								  <div class="checkbox">
+									<label>
+										{{order.orderShipment.contacts}}
+									</label>
+								  </div>
+								</div>
+							</div>
+							<div class="form-group">
+								<div class="col-sm-2 control-label">手机</div>
+								<div class="col-sm-7">
+								  <div class="checkbox">
+									<label>
+										{{order.orderShipment.mobile}}
+									</label>
+								  </div>
+								</div>
+							</div>
+							<div class="form-group">
+								<div class="col-sm-2 control-label">省/市/区</div>
+								<div class="col-sm-7">
+								  <div class="checkbox">
+								  <label>
+								  {{order.orderShipment.provinceName}}/{{order.orderShipment.cityName}}/{{order.orderShipment.districtName}}
+								  </label>
+								  </div>
+								</div>
+							</div>
+							<div class="form-group">
+								<div class="col-sm-2 control-label">详细地址</div>
+								<div class="col-sm-7">
+								  <div class="checkbox">
+									<label>
+										{{order.orderShipment.address}}
+									</label>
+								  </div>
+								</div>
+							</div>
+							<div class="form-group">
+								<div class="col-sm-2 control-label">配送信息</div>
+								<div class="col-sm-7">
+								  <div class="checkbox">
+									<label>
+										{{order.orderShipment.address}}
+									</label>
+								  </div>
+								</div>
+							</div>
+						</form>
+					</div>
+				</div>
+				</div>
+			</div>
+
+			<div class="box">
+				<div class="box-header with-border">
+				  <h3 class="box-title">订单商品</h3>
+				</div><!-- /.box-header -->
+				<div class="box-body">
+					<table class="table table-bordered">
+						<thead>
+							<tr>
+								<th>商品图片</th>
+								<th>商品名称</th>
+								<th>购买数量</th>
+								<th>价格</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr v-for="orderGym in order.orderGymList">
+								<td>
+									<img alt="" :src="orderGym.picUrl" width="100px">
+								</td>
+								<td>{{orderGym.gymName}}</td>
+								<td>{{orderGym.buyNum}}</td>
+								<td>{{orderGym.price}}</td>
+							</tr>
+						</tbody>
+					</table>
+
+					<br>
+					<input type="button" class="btn btn-warning" @click="reload" value="返回"/>
+				</div>
+			</div>
+		</div>
+		</section>
+	</div>
+</div>
+	<script src="/js/jquery.min.js"></script>
+	<script src="/js/vue.min.js"></script>
+	<script src="/js/router.js"></script>
+	<script src="/js/bootstrap.min.js"></script>
+	<script src="/plugins/layer/layer.js"></script>
+	<script src="/plugins/bootstrap-table/bootstrap-table.min.js"></script>
+	<script src="/js/app.js"></script>
+	<script src="/js/admin/components.js"></script>
+	<script src="/js/admin/common.js"></script>
+	<script src="/plugins/jqfileupload/js/vendor/jquery.ui.widget.js"></script>
+	<script src="/plugins/jqfileupload/js/jquery.fileupload.js"></script>
+<script src="/js/admin/order/order.js"></script>
+</body>
+</html>

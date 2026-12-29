@@ -1,0 +1,128 @@
+/* pages/order-confirm/index.wxss */
+
+page {
+    height: 100%;
+}
+
+.order-info {
+    background: #fff;
+    margin-bottom: 10rpx;
+    padding: 20rpx;
+}
+
+.store-name {
+    font-size: 36rpx;
+    font-weight: bold;
+    margin-bottom: 20rpx;
+}
+
+.gym-info {
+    background: #fff;
+    margin-bottom: 10rpx;
+}
+
+.gym-info .title {
+    font-size: 28rpx;
+    color: #34c0ee;
+    width: 180rpx;
+}
+
+.gym-info .name {
+    font-size: 28rpx;
+    width: 180rpx;
+}
+
+.gym-info .value {
+    font-size: 28rpx;
+    width: 530rpx;
+}
+
+.gym-info .value .time {
+    width: 265rpx;
+    float: left;
+}
+
+.gym-info .date {
+    font-size: 28rpx;
+}
+
+.gym-info .item {
+    font-size: 26rpx;
+    color: #515151;
+}
+
+.list {
+    margin-bottom: 20rpx;
+}
+
+.list .item {
+    padding: 20rpx 30rpx 20rpx 30rpx;
+    border-bottom: 1rpx solid #eee;
+    background: #fff;
+    font-size: 32rpx;
+}
+
+.pay-amount {
+    font-size: 36rpx;
+    font-weight: bold;
+    color: #515151;
+}
+
+.amount {
+    justify-content: space-between;
+    margin-bottom: 20rpx;
+    align-items: center;
+}
+
+.weui-footer_fixed-bottom {
+    padding: 30rpx 20rpx 20rpx 20rpx;
+    background: #fff;
+    bottom: 0;
+}
+
+.buy {
+    color: #fff;
+    background: #34c0ee;
+}
+
+.agreement {
+    font-size: 28rpx;
+    display: flex;
+    align-items: center;
+}
+
+.agreement image {
+    width: 30rpx;
+    height: 30rpx;
+    margin-right: 4rpx;
+}
+
+.blue {
+    color: #34c0ee;
+}
+
+.password {
+    font-size: 32rpx;
+    padding: 10rpx;
+}
+
+.swim-name {
+    font-size: 32rpx;
+}
+
+.swim-num {
+    font-size: 32rpx;
+}
+
+.category {
+    margin-bottom: 20rpx;
+}
+
+button::after {
+    border: none;
+}
+
+.formv {
+    width: 50%;
+    float: left;
+}

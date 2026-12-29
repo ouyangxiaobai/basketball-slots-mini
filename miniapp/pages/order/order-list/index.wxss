@@ -1,0 +1,88 @@
+/* pages/order/index.wxss */
+
+.weui-navbar__slider {
+    width: 57.6px;
+}
+
+.weui-tab {
+    background: #fff;
+}
+
+.order {
+    border-bottom: 1rpx solid #eee;
+    background: #fff;
+    padding: 15rpx;
+}
+
+.order image {
+    width: 80rpx;
+    height: 80rpx;
+    margin-right: 20rpx;
+}
+
+.order-type {
+    font-size: 26rpx;
+    color: #888;
+}
+
+.name {
+    margin-bottom: 10rpx;
+    align-items: center;
+}
+
+button[plain] {
+    border: 1px solid #34c0ee;
+    color: #34c0ee;
+}
+
+.pay {
+    border-radius: 50rpx;
+    color: #34c0ee;
+    border-color: #34c0ee;
+    /* position: relative;
+    top: -50rpx; */
+    float: left;
+    left: 8rpx;
+}
+
+.weui-navbar__item {
+    padding: 20rpx 0;
+}
+
+.category-name {
+    font-size: 32rpx;
+    margin-right: 20rpx;
+}
+
+.action {
+    display: flex;
+    align-items: center;
+}
+
+.action text {
+    font-size: 30rpx;
+}
+
+.weui-navbar__slider {
+    background-color: #34c0ee;
+}
+
+.weui-navbar__item.weui-bar__item_on {
+    color: #34c0ee;
+}
+
+.weui-tab__panel {
+    padding-top: 88rpx;
+}
+
+.order-no {
+    padding-top: 100rpx;
+    text-align: center;
+    color: #AAAAAA;
+    font-size: 32rpx;
+}
+
+.order-no image {
+    width: 120rpx;
+    height: 120rpx;
+}

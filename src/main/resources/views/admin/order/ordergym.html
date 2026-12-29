@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>预定项目</title>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+<link rel="stylesheet" href="../../css/bootstrap.min.css">
+<link rel="stylesheet" href="../../css/AdminLTE.min.css">
+<link rel="stylesheet" href="../../css/font-awesome.min.css">
+<link rel="stylesheet" href="../../css/bootstrap-table.min.css">
+<link rel="stylesheet" href="../../css/all-skins.min.css">
+<link rel="stylesheet" href="../../plugins/jqfileupload/css/jquery.fileupload.css">
+<link rel="stylesheet" href="../../css/main.css">
+<style>
+	.status-detail-table td{
+		border: 1px solid gray;
+		width:100px;
+		text-align:center;
+		height: 30px;
+	}
+	.status-detail-table td div{
+		line-height: 30px;
+	}
+</style>
+</head>
+<body class="hold-transition skin-blue sidebar-mini">
+<div id="rrapp" v-cloak class="wrapper">
+  <main-header></main-header>
+  <main-sidebar></main-sidebar>
+  <!-- Content Wrapper. Contains page content -->
+  <div class="content-wrapper">
+    <!-- Content Header (Page header) -->
+    <content-header title="预定项目"></content-header>
+    <!-- Main content -->
+    <section class="content">
+	    <div v-show="show == 'status'">
+			<div class="box">
+				<div class="box-header with-border">
+	              <h4 class="box-title">用户：
+	              	<input type="text" v-for="realName in memberinfos" :value="member.memberId"/>{{member.realName}}
+	              </h4>
+	              <div class="pull-right box-tools">
+	              	<input type="button" class="btn btn-warning" @click="reload" value="返回"/>
+	              </div>
+	            </div><!-- /.box-header -->
+	            <div class="box-body">
+	            	<div class="form-group col-md-2">
+						<select id="selectCategory" class="form-control" v-model="q.categoryId" @change="changeDate">
+							<option value="">--请选择场馆--</option>
+							<option v-for="category in categoryList" :value="category.categoryId">{{category.categoryName}}</option>
+						</select>
+					</div>
+	            	<div class="row">
+		            	<div class="form-group col-md-2">
+		            	<select id="selectTime" class="form-control" @change="changeDate">
+		            		<option value="">--请选择时间--</option>
+		            		<option v-for="date in dates" :value="date" >{{date}}</option>
+		            	</select>
+		            	</div>
+	            	</div>
+	            	<table class="status-detail-table">
+	            		<tbody>
+	            			<tr>
+	            				<td >
+	            				</td>
+	            				<td v-for="time in times">{{time}}:00~{{time+1}}:00</td>
+	            			</tr>
+	            			<tr v-for="goods in appoint">
+	            				<td >{{goods.gymName}}</td>
+	            				<td v-for="time in goods.timeList" >
+	            					<div style="background:#8bc34a;width:100%;height:100%" v-if="time.status == 1" @click="changeStatus(time.goodsId, time.time, time.price, time.status)">
+	            					{{time.price}}
+	            					</div>
+	            					<div style="background:#aaa;width:100%;height:100%" v-if="time.status == 0" @click="changeStatus(time.goodsId, time.time, time.price, time.status)">
+	            					{{time.price}}
+	            					</div>
+	            					<div style="background:#e64340;width:100%;height:100%" v-if="time.status == 2">
+	            					{{time.price}}
+	            					</div>
+	            					<div style="background:#27ffdd;width:100%;height:100%" v-if="time.status == 3" @click="changeStatus(time.goodsId, time.time, time.price, time.status)">
+	            					{{time.price}}
+	            					</div>
+	            				</td>
+	            			</tr>
+	            		</tbody>
+	            	</table>
+	            	
+	            	<div id="showse" style="display:flex;margin-top:10px;">
+	            		<div style="width:60px;text-align:center;margin-right:10px;">
+		            		<div style="height:20px;background:#8bc34a">可预定</div>
+		            		<label> </label>
+	            		</div>
+	            		
+	            		<div style="width:60px;text-align:center;margin-right:10px;">
+		            		<div style="height:20px;background:#aaa">停用</div>
+		            		<label> </label>
+	            		</div>
+	            		
+	            		<div style="width:60px;text-align:center;margin-right:10px;">
+		            		<div style="height:20px;background:#e64340">已预订</div>
+		            		<label> </label>
+	            		</div>
+	            		<div style="width:60px;text-align:center;margin-right:10px;">
+		            		<div style="height:20px;background:#27ffdd">我的选择</div>
+		            		<label> </label>
+	            		</div>
+	            	</div>
+	            	
+	            	<div id="showmyprice" style="display:flex;">
+	            		<div style="width:100px;margin: 10px;background:#27ffdd" v-for="mybook in mybooks">
+	            			{{mybook.appointHour}}:00~{{mybook.appointHour+1}}:00<br>{{mybook.price}}	
+	            		</div>
+	            		
+	            	</div>
+	            	<div id="saveorder" v-for="prices in myprice" :value="prices.price" style="width:150px;margin-right:10px;">
+	            		<input type="button" class="btn btn-primary" @click="saveOrder" :value="'确认预定：'+prices.price+'元'">
+	            	</div>
+		         </div>
+	         </div>
+	     </div>
+	    
+	</section>
+	</div>
+</div>
+<script src="../../libs/jquery.min.js"></script>
+<script src="../../plugins/layer/layer.js"></script>
+<script src="../../libs/bootstrap.min.js"></script>
+<script src="../../libs/vue.min.js"></script>
+<script src="../../plugins/bootstrap-table/bootstrap-table.min.js"></script>
+<script src="../../plugins/bootstrap-table/locale/bootstrap-table-zh-CN.js"></script>
+<script src="../../js/common.js"></script>
+<script src="../../js/components.js"></script>
+<script src="../../libs/app.js"></script>
+<script src="../../plugins/jqfileupload/js/vendor/jquery.ui.widget.js"></script>
+<script src="../../plugins/jqfileupload/js/jquery.fileupload.js"></script>
+<script src="../../js/modules/order/ordergoods.js"></script>
+<script type="text/javascript">
+$(function(){
+	// Change this to the location of your server-side upload handler:
+    var url = "/api/fileupload/upload";
+    $('#fileupload').fileupload({
+        url: url,
+        dataType: 'json',
+        acceptFileTypes:  /(\.|\/)(gif|jpe?g|png)$/i,
+        maxFileSize: 10240,
+        done: function (e, data) {
+            if(data.result.code == 0){
+                $("#picUrl").attr("src", data.result.url);
+                vm.category.picUrl = data.result.url;
+            }
+        }
+    }).prop('disabled', !$.support.fileInput)
+        .parent().addClass($.support.fileInput ? undefined : 'disabled');
+    
+    $('#fileuploadBanner').fileupload({
+        url: url,
+        dataType: 'json',
+        acceptFileTypes:  /(\.|\/)(gif|jpe?g|png)$/i,
+        maxFileSize: 10240,
+        done: function (e, data) {
+            if(data.result.code == 0){
+                $("#bannerUrl").attr("src", data.result.url);
+                vm.category.bannerUrl = data.result.url;
+            }
+        }
+    }).prop('disabled', !$.support.fileInput)
+        .parent().addClass($.support.fileInput ? undefined : 'disabled');
+})
+</script>
+</body>
+</html>
